@@ -167,6 +167,18 @@ skills/li-profile/rubric.json    the 100-point profile score
 templates/voice.md               your voice profile. Fill this in first.
 ```
 
+## Checking skill examples
+
+Write literal amounts in skill instructions as `USD 4,200` or `4,200 dollars`.
+Claude Code can expand the `$4` in `$4,200` as a positional argument when it
+loads a skill. The checker flags dollar amounts with comma grouping or cents
+in `SKILL.md` bodies. Bare forms such as `$12` can be intentional arguments.
+
+```bash
+python3 scripts/check_skill_currency.py
+python3 -m unittest discover -s tests -v
+```
+
 ## Credit
 
 Made by Jake Schincariol, [opusjake.ai](https://opusjake.ai).
