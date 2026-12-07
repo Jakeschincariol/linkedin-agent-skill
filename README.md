@@ -76,6 +76,12 @@ python3 detect.py draft.txt                  # score it, five checks
 python3 detect.py before.txt after.txt       # prove the delta
 ```
 
+Paste a draft into the text cleaner, press Enter, then Ctrl+D.
+
+Run it now, within your browser:
+
+[![Run now](https://env.now/badges/run-now.svg)](https://env.now/bash+python/gh/Jakeschincariol/linkedin-agent-skill?entrypoint=skills/li-human/humanize.py)
+
 **What comes out automatically:**
 
 - **Invisible characters.** Zero-width spaces and joiners, word joiners, soft
