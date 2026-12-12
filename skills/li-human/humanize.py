@@ -116,6 +116,13 @@ def pass_typographic(text, lex):
     return text, hits
 
 
+def term_re(find):
+    """Regex for one lexicon term. Lookarounds instead of \\b so terms that end
+    in punctuation ("what are your thoughts?") still match."""
+    body = re.escape(find).replace(r"\ ", r"\s+")
+    return re.compile(r"(?<!\w)" + body + r"(?!\w)", re.IGNORECASE)
+
+
 def _match_case(src, repl):
     if not repl:
         return repl
@@ -133,8 +140,7 @@ def pass_lexical(text, lex):
                      key=lambda e: len(e["find"]), reverse=True)
     for entry in entries:
         find = entry["find"]
-        pattern = re.compile(r"\b" + re.escape(find).replace(r"\ ", r"\s+") + r"\b",
-                             re.IGNORECASE)
+        pattern = term_re(find)
         found = pattern.findall(text)
         if not found:
             continue
@@ -145,7 +151,9 @@ def pass_lexical(text, lex):
     text = re.sub(r"[ \t]{2,}", " ", text)
     text = re.sub(r"(?m)^[ \t]*([,.;:])\s*", "", text)
     text = re.sub(r"\s+([,.;:!?])", r"\1", text)
+    text = re.sub(r",(?:\s*,)+", ",", text)      # "also, , it" -> "also, it"
     text = re.sub(r"(?m)^[ \t]+$", "", text)
+    text = re.sub(r"[ \t]+\n", "\n", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     # An em dash that became a comma, followed by a sentence connective, leaves
     # a splice ("is important, also, it's proof"). Promote it to a full stop.
