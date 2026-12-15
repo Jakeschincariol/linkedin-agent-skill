@@ -81,13 +81,18 @@ python3 detect.py before.txt after.txt       # prove the delta
 - **Invisible characters.** Zero-width spaces and joiners, word joiners, soft
   hyphens, byte-order marks, Unicode tag characters, non-breaking and narrow
   spaces. Your keyboard does not make these. They survive copy-paste and they
-  are invisible in every editor you own.
+  are invisible in every editor you own. Emoji that are built from them, like
+  family emoji and the Scotland flag, are left whole.
 - **Typography.** Em dash to comma, en dash to hyphen, curly quotes to
   straight, ellipsis to three dots.
-- **The lexicon.** 113 stock words and phrases with plain-English
+- **The lexicon.** 164 stock words and phrases with plain-English
   replacements - delve, leverage, robust, seamless, crucial, testament to, "in
-  today's fast-paced world", "let that sink in" - with capitalisation preserved
-  and URLs untouched. It lives in
+  today's fast-paced world", "let that sink in" - with capitalisation preserved,
+  URLs untouched, and names left alone (a capitalised word mid-sentence is
+  skipped, so Arsenal stays Arsenal). Words that are slop in one sense and plain
+  English in another, like landscape, journey or unlock, are flagged for you
+  rather than replaced, and guards keep "vital signs" and "foster care" intact.
+  It lives in
   [`slop.json`](skills/li-human/slop.json) and it is meant to be edited.
 
 **What gets flagged instead of fixed:** "It's not just X, it's Y", rule-of-three
@@ -102,7 +107,7 @@ those are handed back for a rewrite rather than mangled by a regex.
 | BURSTINESS | sentence-length variation. Models write even. |
 | SPECIFICITY | numbers, names and concrete markers per 100 words |
 | SLOP DENSITY | lexicon hits per 100 words |
-| FINGERPRINT | invisible characters, em dashes, curly quotes per 1,000 |
+| FINGERPRINT | invisible characters, em dashes, hard spaces per 1,000 (curly quotes are reported, not scored: phones and Word type them) |
 | VOICE | contractions, person, structural tells |
 
 The verdict weights the mean at 60% and the **weakest single check** at 40%,
@@ -160,11 +165,12 @@ your name. If a draft needs a number you have not given, it comes back with
 
 ```
 skills/li-post/hooks.json        21 hook formulas: template, example, what it is for, how it gets ruined
-skills/li-human/slop.json        the lexicon: 113 terms, 17 invisible classes, 11 structural tells
+skills/li-human/slop.json        the lexicon: 164 terms, 17 invisible classes, 11 structural tells
 skills/li-human/humanize.py      the three cleaning passes
 skills/li-human/detect.py        the five-check panel
 skills/li-profile/rubric.json    the 100-point profile score
 templates/voice.md               your voice profile. Fill this in first.
+tests/test_humanizer.py          regression tests: python3 tests/test_humanizer.py
 ```
 
 ## Credit

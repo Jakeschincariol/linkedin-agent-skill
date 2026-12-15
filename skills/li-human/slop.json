@@ -1,6 +1,6 @@
 {
-  "version": "1.0",
-  "note": "Lexicon used by humanize.py and detect.py. Replacements are plain-English and keep the sentence grammatical. Edit freely - it is meant to be yours.",
+  "version": "1.1",
+  "note": "Lexicon used by humanize.py and detect.py. Replacements are plain-English and keep the sentence grammatical. Edit freely - it is meant to be yours. Optional per-entry fields: \"mode\": \"flag\" reports the word and leaves it in place, for words that are slop in one sense and plain English in another; \"not_before\" / \"not_after\" are regexes for the text right after / right before a match that mean it is the other sense, so it is left alone; \"standalone\": true cuts a phrase only where it opens a sentence and reports it anywhere else.",
   "invisible": [
     {
       "cp": "U+200B",
@@ -169,7 +169,9 @@
     {
       "find": "leverage",
       "replace": "use",
-      "family": "verbs"
+      "family": "verbs",
+      "not_after": "\\b(?:financial|operating|negotiating|bargaining|the|our|their|his|her|its|your|my|some|any|no|more|less|much|of|have|has|had|gives?|gave|highly|over|de)",
+      "not_before": "(?:ratios?|buyouts?)\\b"
     },
     {
       "find": "leveraging",
@@ -189,7 +191,8 @@
     {
       "find": "harness",
       "replace": "use",
-      "family": "verbs"
+      "family": "verbs",
+      "mode": "flag"
     },
     {
       "find": "embark on",
@@ -199,7 +202,8 @@
     {
       "find": "foster",
       "replace": "build",
-      "family": "verbs"
+      "family": "verbs",
+      "not_before": "(?:care|parents?|child(?:ren)?|homes?|famil(?:y|ies)|kids?|dogs?|cats?|pets?)\\b"
     },
     {
       "find": "facilitate",
@@ -214,12 +218,14 @@
     {
       "find": "unlock",
       "replace": "get",
-      "family": "verbs"
+      "family": "verbs",
+      "mode": "flag"
     },
     {
       "find": "elevate",
       "replace": "improve",
-      "family": "verbs"
+      "family": "verbs",
+      "not_before": "(?:blood|levels?|risks?|temperatures?|heart|pressure|enzymes?|readings?)\\b"
     },
     {
       "find": "streamline",
@@ -234,12 +240,14 @@
     {
       "find": "underscore",
       "replace": "show",
-      "family": "verbs"
+      "family": "verbs",
+      "mode": "flag"
     },
     {
       "find": "underscores",
       "replace": "shows",
-      "family": "verbs"
+      "family": "verbs",
+      "mode": "flag"
     },
     {
       "find": "cultivate",
@@ -263,7 +271,7 @@
     },
     {
       "find": "empower",
-      "replace": "let",
+      "replace": "help",
       "family": "verbs"
     },
     {
@@ -304,7 +312,8 @@
     {
       "find": "vital",
       "replace": "important",
-      "family": "adjectives"
+      "family": "adjectives",
+      "not_before": "(?:signs?|organs?|statistics|records)\\b"
     },
     {
       "find": "comprehensive",
@@ -409,12 +418,14 @@
     {
       "find": "landscape",
       "replace": "market",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "journey",
       "replace": "process",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "testament to",
@@ -429,7 +440,8 @@
     {
       "find": "beacon",
       "replace": "signal",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "paradigm",
@@ -444,7 +456,8 @@
     {
       "find": "ecosystem",
       "replace": "system",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "treasure trove",
@@ -464,7 +477,8 @@
     {
       "find": "arsenal",
       "replace": "set",
-      "family": "nouns"
+      "family": "nouns",
+      "mode": "flag"
     },
     {
       "find": "north star",
@@ -550,6 +564,253 @@
       "find": "it is worth noting that",
       "replace": "note that",
       "family": "connectives"
+    },
+    {
+      "find": "delves",
+      "replace": "looks",
+      "family": "verbs"
+    },
+    {
+      "find": "delved",
+      "replace": "looked",
+      "family": "verbs"
+    },
+    {
+      "find": "delving",
+      "replace": "looking",
+      "family": "verbs"
+    },
+    {
+      "find": "utilizes",
+      "replace": "uses",
+      "family": "verbs"
+    },
+    {
+      "find": "utilized",
+      "replace": "used",
+      "family": "verbs"
+    },
+    {
+      "find": "facilitates",
+      "replace": "helps",
+      "family": "verbs"
+    },
+    {
+      "find": "facilitated",
+      "replace": "helped",
+      "family": "verbs"
+    },
+    {
+      "find": "facilitating",
+      "replace": "helping",
+      "family": "verbs"
+    },
+    {
+      "find": "showcases",
+      "replace": "shows",
+      "family": "verbs"
+    },
+    {
+      "find": "showcased",
+      "replace": "showed",
+      "family": "verbs"
+    },
+    {
+      "find": "showcasing",
+      "replace": "showing",
+      "family": "verbs"
+    },
+    {
+      "find": "streamlines",
+      "replace": "simplifies",
+      "family": "verbs"
+    },
+    {
+      "find": "streamlined",
+      "replace": "simplified",
+      "family": "verbs"
+    },
+    {
+      "find": "streamlining",
+      "replace": "simplifying",
+      "family": "verbs"
+    },
+    {
+      "find": "spearheads",
+      "replace": "leads",
+      "family": "verbs"
+    },
+    {
+      "find": "spearheaded",
+      "replace": "led",
+      "family": "verbs"
+    },
+    {
+      "find": "spearheading",
+      "replace": "leading",
+      "family": "verbs"
+    },
+    {
+      "find": "cultivates",
+      "replace": "builds",
+      "family": "verbs"
+    },
+    {
+      "find": "cultivated",
+      "replace": "built",
+      "family": "verbs"
+    },
+    {
+      "find": "cultivating",
+      "replace": "building",
+      "family": "verbs"
+    },
+    {
+      "find": "amplifies",
+      "replace": "boosts",
+      "family": "verbs"
+    },
+    {
+      "find": "amplified",
+      "replace": "boosted",
+      "family": "verbs"
+    },
+    {
+      "find": "amplifying",
+      "replace": "boosting",
+      "family": "verbs"
+    },
+    {
+      "find": "curates",
+      "replace": "picks",
+      "family": "verbs"
+    },
+    {
+      "find": "curating",
+      "replace": "picking",
+      "family": "verbs"
+    },
+    {
+      "find": "empowers",
+      "replace": "helps",
+      "family": "verbs"
+    },
+    {
+      "find": "empowered",
+      "replace": "helped",
+      "family": "verbs"
+    },
+    {
+      "find": "empowering",
+      "replace": "helping",
+      "family": "verbs"
+    },
+    {
+      "find": "revolutionizes",
+      "replace": "changes",
+      "family": "verbs"
+    },
+    {
+      "find": "revolutionized",
+      "replace": "changed",
+      "family": "verbs"
+    },
+    {
+      "find": "revolutionizing",
+      "replace": "changing",
+      "family": "verbs"
+    },
+    {
+      "find": "leverages",
+      "replace": "uses",
+      "family": "verbs",
+      "not_after": "\\b(?:financial|operating|negotiating|bargaining|the|our|their|his|her|its|your|my|some|any|no|more|less|much|of|have|has|had|gives?|gave|highly|over|de)",
+      "not_before": "(?:ratios?|buyouts?)\\b"
+    },
+    {
+      "find": "leveraged",
+      "replace": "used",
+      "family": "verbs",
+      "not_after": "\\b(?:financial|operating|negotiating|bargaining|the|our|their|his|her|its|your|my|some|any|no|more|less|much|of|have|has|had|gives?|gave|highly|over|de)",
+      "not_before": "(?:ratios?|buyouts?)\\b"
+    },
+    {
+      "find": "fosters",
+      "replace": "builds",
+      "family": "verbs",
+      "not_before": "(?:care|parents?|child(?:ren)?|homes?|famil(?:y|ies)|kids?|dogs?|cats?|pets?)\\b"
+    },
+    {
+      "find": "fostered",
+      "replace": "built",
+      "family": "verbs",
+      "not_before": "(?:care|parents?|child(?:ren)?|homes?|famil(?:y|ies)|kids?|dogs?|cats?|pets?)\\b"
+    },
+    {
+      "find": "fostering",
+      "replace": "building",
+      "family": "verbs",
+      "not_before": "(?:care|parents?|child(?:ren)?|homes?|famil(?:y|ies)|kids?|dogs?|cats?|pets?)\\b"
+    },
+    {
+      "find": "elevates",
+      "replace": "improves",
+      "family": "verbs",
+      "not_before": "(?:blood|levels?|risks?|temperatures?|heart|pressure|enzymes?|readings?)\\b"
+    },
+    {
+      "find": "elevated",
+      "replace": "improved",
+      "family": "verbs",
+      "not_before": "(?:blood|levels?|risks?|temperatures?|heart|pressure|enzymes?|readings?)\\b"
+    },
+    {
+      "find": "elevating",
+      "replace": "improving",
+      "family": "verbs",
+      "not_before": "(?:blood|levels?|risks?|temperatures?|heart|pressure|enzymes?|readings?)\\b"
+    },
+    {
+      "find": "harnesses",
+      "replace": "uses",
+      "family": "verbs",
+      "mode": "flag"
+    },
+    {
+      "find": "harnessed",
+      "replace": "used",
+      "family": "verbs",
+      "mode": "flag"
+    },
+    {
+      "find": "harnessing",
+      "replace": "using",
+      "family": "verbs",
+      "mode": "flag"
+    },
+    {
+      "find": "unlocks",
+      "replace": "gets",
+      "family": "verbs",
+      "mode": "flag"
+    },
+    {
+      "find": "unlocked",
+      "replace": "got",
+      "family": "verbs",
+      "mode": "flag"
+    },
+    {
+      "find": "unlocking",
+      "replace": "getting",
+      "family": "verbs",
+      "mode": "flag"
+    },
+    {
+      "find": "underscored",
+      "replace": "showed",
+      "family": "verbs",
+      "mode": "flag"
     }
   ],
   "phrases": [
@@ -576,17 +837,20 @@
     {
       "find": "let's face it",
       "replace": "",
-      "family": "openers"
+      "family": "openers",
+      "not_before": "[a-z]"
     },
     {
       "find": "here's the thing",
       "replace": "",
-      "family": "openers"
+      "family": "openers",
+      "not_before": "[a-z]"
     },
     {
       "find": "picture this",
       "replace": "",
-      "family": "openers"
+      "family": "openers",
+      "not_before": "[a-z]"
     },
     {
       "find": "imagine a world where",
@@ -601,37 +865,44 @@
     {
       "find": "we've all been there",
       "replace": "",
-      "family": "openers"
+      "family": "openers",
+      "not_before": "[a-z]"
     },
     {
       "find": "let that sink in",
       "replace": "",
-      "family": "closers"
+      "family": "closers",
+      "not_before": "[a-z]"
     },
     {
       "find": "the choice is yours",
       "replace": "",
-      "family": "closers"
+      "family": "closers",
+      "not_before": "[a-z]"
     },
     {
       "find": "food for thought",
       "replace": "",
-      "family": "closers"
+      "family": "closers",
+      "not_before": "[a-z]"
     },
     {
       "find": "the future is here",
       "replace": "",
-      "family": "closers"
+      "family": "closers",
+      "not_before": "[a-z]"
     },
     {
       "find": "what are your thoughts?",
       "replace": "",
-      "family": "closers"
+      "family": "closers",
+      "standalone": true
     },
     {
       "find": "drop a comment below",
       "replace": "",
-      "family": "closers"
+      "family": "closers",
+      "not_before": "[a-z]"
     },
     {
       "find": "at the end of the day",
@@ -661,17 +932,20 @@
     {
       "find": "i am excited to announce",
       "replace": "",
-      "family": "openers"
+      "family": "openers",
+      "mode": "flag"
     },
     {
       "find": "i'm thrilled to share",
       "replace": "",
-      "family": "openers"
+      "family": "openers",
+      "mode": "flag"
     },
     {
       "find": "i am humbled to",
       "replace": "",
-      "family": "openers"
+      "family": "openers",
+      "mode": "flag"
     },
     {
       "find": "without further ado",
@@ -681,7 +955,8 @@
     {
       "find": "buckle up",
       "replace": "",
-      "family": "openers"
+      "family": "openers",
+      "not_before": "[a-z]"
     },
     {
       "find": "the harsh truth is",
@@ -691,27 +966,58 @@
     {
       "find": "spoiler alert",
       "replace": "",
-      "family": "openers"
+      "family": "openers",
+      "not_before": "[a-z]"
     },
     {
       "find": "read that again",
       "replace": "",
-      "family": "closers"
+      "family": "closers",
+      "not_before": "[a-z]"
     },
     {
       "find": "you're welcome",
       "replace": "",
-      "family": "closers"
+      "family": "closers",
+      "not_before": "[a-z]"
     },
     {
       "find": "save this for later",
       "replace": "",
-      "family": "closers"
+      "family": "closers",
+      "not_before": "[a-z]"
     },
     {
       "find": "who's with me",
       "replace": "",
-      "family": "closers"
+      "family": "closers",
+      "not_before": "[a-z]",
+      "standalone": true
+    },
+    {
+      "find": "delving into",
+      "replace": "looking at",
+      "family": "verbs"
+    },
+    {
+      "find": "delves into",
+      "replace": "looks at",
+      "family": "verbs"
+    },
+    {
+      "find": "delved into",
+      "replace": "looked at",
+      "family": "verbs"
+    },
+    {
+      "find": "embarked on",
+      "replace": "started",
+      "family": "verbs"
+    },
+    {
+      "find": "embarking on",
+      "replace": "starting",
+      "family": "verbs"
     }
   ],
   "structures": [
