@@ -1,12 +1,12 @@
 ---
 name: li-human
 description: >-
-  Strip the machine fingerprint out of any draft - em dashes, AI slop words,
-  invisible watermark characters - and score it against a five-check detection
-  panel before it goes out. Use whenever text needs to sound human, when the
-  user says humanize, "does this sound like AI", "remove the em dashes", "de-slop
-  this", "will this get flagged", or before any LinkedIn post, comment, reply
-  or DM is shown to the user.
+  Strip the machine fingerprint out of a LinkedIn draft - em dashes, AI slop
+  words, invisible watermark characters - and score it against a five-check
+  detection panel before it goes out. Use before any LinkedIn post, comment,
+  reply or DM from this pack is shown to the user, or when the user asks to
+  humanize a draft, "does this sound like AI", "remove the em dashes", "de-slop
+  this" or "will this get flagged". Not for other writing unless the user asks.
 ---
 
 # li-human
@@ -20,7 +20,7 @@ python3 detect.py draft.txt                    # score it, five checks
 python3 detect.py before.txt after.txt         # prove the delta
 ```
 
-Both read `slop.json`, which is the lexicon: 100+ stock words and phrases with
+Both read `slop.json`, which is the lexicon: 160+ stock words and phrases with
 plain-English replacements, 17 invisible character classes, 11 typographic
 substitutions, and 11 structural tells. It is meant to be edited. If the user
 has a word they always use that the lexicon strips, remove it from the file.
@@ -32,17 +32,25 @@ soft hyphens, byte-order marks, Unicode tag characters, non-breaking and
 narrow spaces. A keyboard does not produce these. They survive copy-paste,
 they are invisible in every editor, and they are the single most mechanical
 thing in generated text. `humanize.py` deletes every one, including any
-remaining Unicode format character it does not have a name for.
+remaining Unicode format character it does not have a name for. Emoji built
+from these characters (family emoji, the Scotland, England and Wales flags)
+are kept whole.
 
 **2. Typography.** Em dash to comma, en dash to hyphen, curly quotes to
 straight, ellipsis to three dots, bullet character to hyphen. The em dash pass
 is the one that matters: it collapses ` — ` to `, ` and then cleans up the
-double punctuation that leaves behind.
+double punctuation that leaves behind. A dash that opens a line ("— Jake")
+becomes a hyphen and stays on its own line.
 
 **3. The slop lexicon.** delve, leverage, robust, seamless, crucial, tapestry,
 testament to, moreover, "in today's fast-paced world", "let that sink in" and
 the rest, each swapped for a plain word, with capitalisation preserved and
-URLs left untouched.
+URLs left untouched. A capitalised word mid-sentence is treated as a name and
+skipped. Entries can carry `not_before` / `not_after` guards for the
+innocent sense ("vital signs", "foster care", "financial leverage"), and
+entries marked `"mode": "flag"` (landscape, journey, unlock, harness...) are
+listed under CHECK IN CONTEXT instead of replaced. Read that list and decide
+each one.
 
 ## What does NOT get fixed automatically
 
@@ -70,12 +78,14 @@ PASS, and it is the part a script cannot do.
 | BURSTINESS | sentence-length variation | every sentence the same length |
 | SPECIFICITY | numbers, names, concrete markers per 100 words | abstract nouns, no figures |
 | SLOP DENSITY | lexicon hits per 100 words | stock vocabulary |
-| FINGERPRINT | invisible chars, em dashes, curly quotes per 1k chars | typographically perfect |
+| FINGERPRINT | invisible chars, em dashes, hard spaces per 1k chars | typographically perfect |
 | VOICE | contractions, person, structural tells | no contractions, staged reveals |
 
 The verdict weights the mean at 60% and the **weakest single check** at 40%,
 because a detector only needs one signal to fire. PASS needs an overall of 70+
-with no check below 55.
+with no check below 55. Curly quotes are reported but not scored, because
+phones, Macs and Word type them by default. `detect.py` exits 0 whatever the
+verdict; read the verdict line (pass `--strict` to exit 1 unless PASS).
 
 ## Say this honestly
 
@@ -90,7 +100,8 @@ behalf, and do not tell a user their text is undetectable.
 ## Order of operations
 
 1. `humanize.py draft.txt -o clean.txt --report`
-2. Read the structural flags. Rewrite those lines yourself.
+2. Read the CHECK IN CONTEXT words and the structural flags. Rewrite those
+   lines yourself.
 3. `detect.py draft.txt clean.txt` to show the before and after.
 4. If the verdict is not PASS, fix the weakest check named in the output and
    go again. Two rounds is normal. Five means the draft was written by

@@ -14,14 +14,19 @@ numbers too - but the only honest claim is the one on this line.
 
 Each check returns a HUMAN score from 0 to 100. Higher is better.
 
+Exit status is 0 unless --strict is given, in which case it is 1 for any
+verdict but PASS (useful in a script or CI; an agent should read the verdict).
+
 Usage
   python3 detect.py draft.txt
   pbpaste | python3 detect.py -
   python3 detect.py draft.txt --json
   python3 detect.py before.txt after.txt      # compare two drafts
+  python3 detect.py draft.txt --strict        # exit 1 unless PASS
 """
 
 import argparse
+import importlib.util
 import json
 import os
 import re
@@ -32,11 +37,17 @@ import unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEX = os.path.join(HERE, "slop.json")
 
-SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
+# Share the lexicon matcher and sentence splitter with humanize.py, so the
+# score counts exactly what the cleaner acts on. Loaded by path so it works
+# from any directory and under python3 -I.
+_spec = importlib.util.spec_from_file_location("li_humanize", os.path.join(HERE, "humanize.py"))
+H = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(H)
+
 WORD_RE = re.compile(r"[A-Za-z']+")
 CONTRACTIONS = re.compile(r"\b\w+'(?:s|t|re|ve|ll|d|m)\b", re.IGNORECASE)
 PRONOUNS = re.compile(r"\b(i|me|my|mine|we|us|our|you|your)\b", re.IGNORECASE)
-NUMBERS = re.compile(r"\b\d[\d,.]*%?\b|\$\d")
+NUMBERS = re.compile(r"\$?\b\d[\d,.]*\b%?")      # "$4,200" is one number, not two
 PROPER = re.compile(r"(?<![.!?]\s)(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
 
 
@@ -51,12 +62,17 @@ def scale(value, human, machine):
     return clamp((value - machine) / (human - machine) * 100)
 
 
+def straighten(text):
+    """Curly quotes to straight, so "didn’t" counts as a contraction."""
+    return text.translate(str.maketrans("‘’“”", "''\"\""))
+
+
 def sentences(text):
-    return [s.strip() for s in SENT_RE.findall(text) if len(s.split()) > 2]
+    return H.split_sentences(text)
 
 
 def words(text):
-    return WORD_RE.findall(text)
+    return WORD_RE.findall(straighten(text))
 
 
 def check_burstiness(text):
@@ -88,10 +104,14 @@ def check_slop(text, lex):
     if not w:
         return 50.0, "empty"
     hits, found = 0, []
-    for entry in lex["words"] + lex["phrases"]:
-        pattern = re.compile(r"\b" + re.escape(entry["find"]).replace(r"\ ", r"\s+") + r"\b",
-                             re.IGNORECASE)
-        n = len(pattern.findall(text))
+    text = straighten(text)
+    # Longest first, and blank out each match, so "delved into" is one hit,
+    # not a hit for "delved into" and another for "delved".
+    for entry in sorted(lex["words"] + lex["phrases"], key=lambda e: len(e["find"]), reverse=True):
+        matches = H.lexicon_matches(text, entry)
+        n = len(matches)
+        for m in reversed(matches):
+            text = text[:m.start()] + "\x02" * (m.end() - m.start()) + text[m.end():]
         if n:
             hits += n
             found.append(entry["find"])
@@ -104,17 +124,25 @@ def check_slop(text, lex):
 
 
 def check_fingerprint(text):
-    """Characters a phone keyboard does not produce."""
-    invisible = sum(1 for c in text if unicodedata.category(c) == "Cf")
+    """Characters people rarely type.
+
+    Curly quotes and the ellipsis character are reported but not scored:
+    iPhone, Mac and Word "smart punctuation" types them by default, so they
+    say nothing about who wrote the text. Emoji built from invisible
+    characters (family emoji, subdivision flags) are not counted either.
+    """
+    bare = H.EMOJI_SEQ_RE.sub("", text)
+    invisible = sum(1 for c in bare if unicodedata.category(c) == "Cf")
     em = text.count("—")
     curly = sum(text.count(c) for c in "‘’“”")
     ellip = text.count("…")
     nbsp = sum(text.count(c) for c in "   ")
-    total = invisible * 4 + em * 2 + curly + ellip + nbsp
+    total = invisible * 4 + em * 2 + nbsp
     per1k = total * 1000 / max(len(text), 1)
     score = scale(per1k, human=0.0, machine=12.0)
-    detail = (f"{invisible} invisible, {em} em dash, {curly} curly quote, "
-              f"{ellip} ellipsis, {nbsp} hard space")
+    detail = f"{invisible} invisible, {em} em dash, {nbsp} hard space"
+    if curly or ellip:
+        detail += f" ({curly} curly quote, {ellip} ellipsis: not scored)"
     return score, detail
 
 
@@ -124,13 +152,13 @@ def check_voice(text, lex):
     if len(w) < 25:
         return 50.0, "too short to judge"
     per100 = 100 / len(w)
-    contractions = len(CONTRACTIONS.findall(text)) * per100
+    contractions = len(CONTRACTIONS.findall(straighten(text))) * per100
     person = len(PRONOUNS.findall(text)) * per100
     tells = 0
     names = []
     for s in lex["structures"]:
         try:
-            n = len(re.compile(s["regex"], re.MULTILINE).findall(text))
+            n = len(re.compile(s["regex"], re.MULTILINE).findall(straighten(text)))
         except re.error:
             continue
         if n:
@@ -190,11 +218,23 @@ def render(results, overall, verdict, label=None, out=sys.stdout):
     print("", file=out)
 
 
+def report(targets, payload, runs, compare):
+    for (name, _), (results, overall, verdict) in zip(targets, runs):
+        render(results, overall, verdict, label=os.path.basename(name) if compare else None)
+    if compare:
+        a, b = payload
+        delta = b["human_score"] - a["human_score"]
+        print(f"  {a['human_score']:.1f} {a['verdict']}  ->  "
+              f"{b['human_score']:.1f} {b['verdict']}   ({delta:+.1f})\n")
+
+
+
 def main():
     ap = argparse.ArgumentParser(description="Score how machine-written a draft looks.")
     ap.add_argument("input", nargs="?", default="-", help="file, or - for stdin")
     ap.add_argument("compare", nargs="?", help="second file, to show before/after")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--strict", action="store_true", help="exit 1 unless the verdict is PASS")
     ap.add_argument("--lexicon", default=LEX)
     args = ap.parse_args()
 
@@ -205,9 +245,10 @@ def main():
     if args.compare:
         targets.append((args.compare, read(args.compare)))
 
-    payload = []
+    payload, runs = [], []
     for name, text in targets:
         results, overall, verdict = run(text, lex)
+        runs.append((results, overall, verdict))
         payload.append({
             "source": name,
             "checks": {k: {"score": round(v[0], 1), "detail": v[1]} for k, v in results.items()},
@@ -217,18 +258,10 @@ def main():
 
     if args.json:
         print(json.dumps(payload if args.compare else payload[0], indent=2))
-        return
-
-    for (name, text), p in zip(targets, payload):
-        results, overall, verdict = run(text, lex)
-        render(results, overall, verdict, label=os.path.basename(name) if args.compare else None)
-    if args.compare:
-        a, b = payload
-        delta = b["human_score"] - a["human_score"]
-        print(f"  {a['human_score']:.1f} {a['verdict']}  ->  "
-              f"{b['human_score']:.1f} {b['verdict']}   ({delta:+.1f})\n")
-
-    sys.exit(0 if payload[-1]["verdict"] == "PASS" else 1)
+    else:
+        report(targets, payload, runs, args.compare)
+    if args.strict and payload[-1]["verdict"] != "PASS":
+        sys.exit(1)
 
 
 if __name__ == "__main__":
