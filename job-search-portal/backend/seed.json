@@ -1,0 +1,32 @@
+[
+  {
+    "source": "sample",
+    "source_job_id": "sample-ml-engineer",
+    "title": "Machine Learning Engineer",
+    "company": "Example AI",
+    "location": "United States",
+    "country": "US",
+    "remote": "remote",
+    "salary_min": 140000,
+    "salary_max": 190000,
+    "salary_currency": "USD",
+    "description": "Build and evaluate machine learning systems with a cross-functional team. This sample listing is for local demonstration only.",
+    "apply_url": "https://example.com/careers/ml-engineer",
+    "posted_at": null
+  },
+  {
+    "source": "sample",
+    "source_job_id": "sample-dc-tech",
+    "title": "Data Center Technician",
+    "company": "Example Compute",
+    "location": "Austin, TX",
+    "country": "US",
+    "remote": "onsite",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_currency": "USD",
+    "description": "Support server hardware deployment, diagnostics, cabling, and operational procedures.",
+    "apply_url": "https://example.com/careers/data-center-technician",
+    "posted_at": null
+  }
+]
