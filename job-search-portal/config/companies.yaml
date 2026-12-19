@@ -1,0 +1,5 @@
+# Public board JSON endpoints. Respect provider terms and use a conservative
+# polling interval. Add boards you are authorized to query.
+greenhouse: []
+lever: []
+ashby: []

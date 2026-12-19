@@ -1,0 +1,14 @@
+# Personal profile stays local. Fill this in before creating outreach drafts.
+name: ""
+email: ""
+phone: ""
+location: ""
+current_role: ""
+years_experience: 0
+linkedin_url: ""
+video_url: ""
+target_roles:
+  - AI/ML Engineer
+  - Data Scientist
+  - Machine Learning Engineer
+  - Data Center Technician
